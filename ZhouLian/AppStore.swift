@@ -9,11 +9,14 @@ final class AppStore: ObservableObject {
     @Published private(set) var periodRewards: [PeriodReward] = []
     @Published var now: Date = Date()
 
+    private var lastWeeklyKey: String?
+    private var lastMonthlyKey: String?
+
     private let fileURL: URL
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
-    init(fileURL: URL? = nil) {
+    init(fileURL: URL? = nil, now: Date = Date()) {
         if let fileURL {
             self.fileURL = fileURL
         } else {
@@ -25,7 +28,9 @@ final class AppStore: ObservableObject {
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         encoder.dateEncodingStrategy = .iso8601
         decoder.dateDecodingStrategy = .iso8601
+        self.now = now
         load()
+        syncCurrentPeriodRewards()
     }
 
     var todaySession: WorkoutSession? {
@@ -80,15 +85,7 @@ final class AppStore: ObservableObject {
     }
 
     var currentRewardText: String {
-        rewardText(for: now)
-    }
-
-    var nextPeriodDate: Date {
-        DateRules.nextPeriodStart(after: now, period: settings.period)
-    }
-
-    var nextRewardText: String {
-        rewardText(for: nextPeriodDate)
+        settings.rewardText
     }
 
     func session(on day: Date) -> WorkoutSession? {
@@ -100,7 +97,8 @@ final class AppStore: ObservableObject {
             for: date,
             period: settings.period,
             rewards: periodRewards,
-            defaultText: settings.rewardText
+            defaultText: settings.rewardText,
+            now: now
         )
     }
 
@@ -130,16 +128,13 @@ final class AppStore: ObservableObject {
         settings = sanitized
         persist()
         refreshReminder()
+        syncCurrentPeriodRewards()
     }
 
-    func setReward(_ text: String, for date: Date) {
-        let sanitized = sanitizedReward(text)
-        let key = ChallengeEngine.periodKey(for: date, period: settings.period)
-        if let index = periodRewards.firstIndex(where: { $0.period == settings.period && $0.periodKey == key }) {
-            periodRewards[index].text = sanitized
-        } else {
-            periodRewards.append(PeriodReward(period: settings.period, periodKey: key, text: sanitized))
-        }
+    func updateCurrentReward(_ text: String) {
+        settings.rewardText = sanitizedReward(text)
+        upsertReward(settings.rewardText, period: .weekly, date: now)
+        upsertReward(settings.rewardText, period: .monthly, date: now)
         persist()
     }
 
@@ -157,18 +152,51 @@ final class AppStore: ObservableObject {
                 claimedAt: now
             )
         )
+        upsertReward(settings.rewardText, period: settings.period, date: now)
         persist()
         return true
     }
 
     func refreshClock() {
-        now = Date()
+        applyClock(Date())
         refreshReminder()
+    }
+
+    func applyClock(_ date: Date) {
+        now = date
+        syncCurrentPeriodRewards()
     }
 
     private func sanitizedReward(_ text: String) -> String {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? AppSettings.default.rewardText : trimmed
+    }
+
+    private func syncCurrentPeriodRewards() {
+        freezePeriodIfNeeded(period: .weekly, lastKey: &lastWeeklyKey)
+        freezePeriodIfNeeded(period: .monthly, lastKey: &lastMonthlyKey)
+        upsertReward(settings.rewardText, period: .weekly, date: now)
+        upsertReward(settings.rewardText, period: .monthly, date: now)
+        persist()
+    }
+
+    private func freezePeriodIfNeeded(period: ChallengePeriod, lastKey: inout String?) {
+        let currentKey = ChallengeEngine.periodKey(for: now, period: period)
+        if let previousKey = lastKey, previousKey < currentKey {
+            if !periodRewards.contains(where: { $0.period == period && $0.periodKey == previousKey }) {
+                periodRewards.append(PeriodReward(period: period, periodKey: previousKey, text: settings.rewardText))
+            }
+        }
+        lastKey = currentKey
+    }
+
+    private func upsertReward(_ text: String, period: ChallengePeriod, date: Date) {
+        let key = ChallengeEngine.periodKey(for: date, period: period)
+        if let index = periodRewards.firstIndex(where: { $0.period == period && $0.periodKey == key }) {
+            periodRewards[index].text = text
+        } else {
+            periodRewards.append(PeriodReward(period: period, periodKey: key, text: text))
+        }
     }
 
     private func load() {
@@ -178,6 +206,8 @@ final class AppStore: ObservableObject {
         settings = snapshot.settings
         claims = snapshot.claims
         periodRewards = snapshot.periodRewards
+        lastWeeklyKey = snapshot.lastWeeklyKey
+        lastMonthlyKey = snapshot.lastMonthlyKey
     }
 
     private func persist() {
@@ -185,7 +215,9 @@ final class AppStore: ObservableObject {
             sessions: sessions,
             settings: settings,
             claims: claims,
-            periodRewards: periodRewards
+            periodRewards: periodRewards,
+            lastWeeklyKey: lastWeeklyKey,
+            lastMonthlyKey: lastMonthlyKey
         )
         guard let data = try? encoder.encode(snapshot) else { return }
         try? data.write(to: fileURL, options: .atomic)

@@ -77,8 +77,12 @@ enum ChallengeEngine {
         for date: Date,
         period: ChallengePeriod,
         rewards: [PeriodReward],
-        defaultText: String
+        defaultText: String,
+        now: Date
     ) -> String {
+        if periodKey(for: date, period: period) == periodKey(for: now, period: period) {
+            return defaultText
+        }
         let key = periodKey(for: date, period: period)
         if let match = rewards.first(where: { $0.period == period && $0.periodKey == key }) {
             return match.text

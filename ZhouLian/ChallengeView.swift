@@ -3,6 +3,8 @@ import SwiftUI
 struct ChallengeView: View {
     @EnvironmentObject private var store: AppStore
     @Binding var showingCheckIn: Bool
+    @State private var rewardDraft = ""
+    @FocusState private var rewardFieldFocused: Bool
 
     var body: some View {
         ScrollView {
@@ -28,6 +30,12 @@ struct ChallengeView: View {
                 rewardCard
             }
             .padding(18)
+        }
+        .onAppear { rewardDraft = store.currentRewardText }
+        .onChange(of: store.currentRewardText) { _, newValue in
+            if !rewardFieldFocused {
+                rewardDraft = newValue
+            }
         }
     }
 
@@ -176,13 +184,22 @@ struct ChallengeView: View {
     }
 
     private var rewardCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("\(store.settings.period.currentTitle)挑战成功奖励")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
-            Text(store.currentRewardText)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Theme.ink)
+            TextField("吃一顿火锅", text: $rewardDraft)
+                .textFieldStyle(.roundedBorder)
+                .focused($rewardFieldFocused)
+                .onSubmit(saveReward)
+                .accessibilityLabel("修改本期奖励")
+            Button("保存奖励", action: saveReward)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.green)
+                .accessibilityLabel("保存奖励")
+            Text("修改后立即生效，已经过去的周期保持原来的奖励")
+                .font(.caption)
+                .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -192,6 +209,12 @@ struct ChallengeView: View {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(Theme.line, lineWidth: 1)
         )
+    }
+
+    private func saveReward() {
+        store.updateCurrentReward(rewardDraft)
+        rewardDraft = store.currentRewardText
+        rewardFieldFocused = false
     }
 
     private var progress: Double {

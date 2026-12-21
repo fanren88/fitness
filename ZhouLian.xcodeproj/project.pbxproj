@@ -11,6 +11,7 @@
 		0E92B3D9B0C47E0E544BF1AC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1DA2F83F637FA272BD17AB4 /* Models.swift */; };
 		33C0DA2835B46933CD752866 /* CheckInSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE52679CE4457D967BFBDED /* CheckInSheet.swift */; };
 		34EA2AE3221942F0CEC400DB /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */; };
+		3AD05DD4E0BEDF4E52A6F2D8 /* AppStoreRewardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */; };
 		491D0AE12136D73929CE4CFF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5514A17B01FDFABB64B0BAE3 /* RootView.swift */; };
 		758A7CF9EDB64727C01E35B6 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464E2DC7369296D3B3E3AFB3 /* CalendarView.swift */; };
 		991D7DD53E1AB10328FE43CE /* ChallengeEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */; };
@@ -41,6 +42,7 @@
 		5514A17B01FDFABB64B0BAE3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
 		81C929558EB49B4508D0C658 /* ZhouLianTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ZhouLianTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRewardTests.swift; sourceTree = "<group>"; };
 		920AC1E8FF8B5491EB85FA2E /* RewardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardView.swift; sourceTree = "<group>"; };
 		A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B34C730F85228E724978AA43 /* ChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeView.swift; sourceTree = "<group>"; };
@@ -94,6 +96,7 @@
 		E089AEDFB4461ADF1AC2B2AD /* ZhouLianTests */ = {
 			isa = PBXGroup;
 			children = (
+				83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */,
 				B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */,
 			);
 			path = ZhouLianTests;
@@ -185,6 +188,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3AD05DD4E0BEDF4E52A6F2D8 /* AppStoreRewardTests.swift in Sources */,
 				991D7DD53E1AB10328FE43CE /* ChallengeEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

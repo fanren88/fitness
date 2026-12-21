@@ -67,15 +67,6 @@ enum DateRules {
         return last
     }
 
-    static func nextPeriodStart(after date: Date, period: ChallengePeriod) -> Date {
-        switch period {
-        case .weekly:
-            return calendar.date(byAdding: .day, value: 7, to: startOfWeek(for: date)) ?? date
-        case .monthly:
-            return calendar.date(byAdding: .month, value: 1, to: startOfMonth(for: date)) ?? date
-        }
-    }
-
     static func isSunday(_ date: Date) -> Bool {
         calendar.component(.weekday, from: date) == 1
     }

@@ -3,7 +3,6 @@ import SwiftUI
 struct RewardView: View {
     @EnvironmentObject private var store: AppStore
     @State private var justClaimed = false
-    @State private var rewardDraft = ""
 
     var body: some View {
         ScrollView {
@@ -43,28 +42,9 @@ struct RewardView: View {
                     .foregroundStyle(Theme.green)
                     .multilineTextAlignment(.center)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("修改\(store.settings.period.currentTitle)奖励")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    TextField("吃一顿火锅", text: $rewardDraft)
-                        .textFieldStyle(.roundedBorder)
-                    Button("保存\(store.settings.period.currentTitle)奖励") {
-                        store.setReward(rewardDraft, for: store.now)
-                        rewardDraft = store.currentRewardText
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.green)
-                    .accessibilityLabel("保存\(store.settings.period.currentTitle)奖励")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-                .background(Theme.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Theme.line, lineWidth: 1)
-                )
+                Text("奖励在挑战首页修改")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
 
                 Button(buttonTitle) {
                     if store.claimReward() {
@@ -82,10 +62,8 @@ struct RewardView: View {
             }
             .padding(18)
         }
-        .onAppear { rewardDraft = store.currentRewardText }
         .onChange(of: store.settings.period) { _, _ in
             justClaimed = false
-            rewardDraft = store.currentRewardText
         }
     }
 

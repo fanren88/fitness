@@ -31,12 +31,6 @@ enum ChallengePeriod: String, Codable, CaseIterable, Identifiable {
         }
     }
 
-    var nextTitle: String {
-        switch self {
-        case .weekly: return "下周"
-        case .monthly: return "下月"
-        }
-    }
 }
 
 struct AppSettings: Codable, Equatable {
@@ -129,21 +123,27 @@ struct AppSnapshot: Codable, Equatable {
     var settings: AppSettings
     var claims: [RewardClaim]
     var periodRewards: [PeriodReward]
+    var lastWeeklyKey: String?
+    var lastMonthlyKey: String?
 
     enum CodingKeys: String, CodingKey {
-        case sessions, settings, claims, periodRewards
+        case sessions, settings, claims, periodRewards, lastWeeklyKey, lastMonthlyKey
     }
 
     init(
         sessions: [WorkoutSession],
         settings: AppSettings,
         claims: [RewardClaim],
-        periodRewards: [PeriodReward]
+        periodRewards: [PeriodReward],
+        lastWeeklyKey: String? = nil,
+        lastMonthlyKey: String? = nil
     ) {
         self.sessions = sessions
         self.settings = settings
         self.claims = claims
         self.periodRewards = periodRewards
+        self.lastWeeklyKey = lastWeeklyKey
+        self.lastMonthlyKey = lastMonthlyKey
     }
 
     init(from decoder: Decoder) throws {
@@ -152,6 +152,8 @@ struct AppSnapshot: Codable, Equatable {
         settings = try container.decodeIfPresent(AppSettings.self, forKey: .settings) ?? .default
         claims = try container.decodeIfPresent([RewardClaim].self, forKey: .claims) ?? []
         periodRewards = try container.decodeIfPresent([PeriodReward].self, forKey: .periodRewards) ?? []
+        lastWeeklyKey = try container.decodeIfPresent(String.self, forKey: .lastWeeklyKey)
+        lastMonthlyKey = try container.decodeIfPresent(String.self, forKey: .lastMonthlyKey)
     }
 }
 

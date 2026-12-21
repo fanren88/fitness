@@ -142,34 +142,52 @@ final class ChallengeEngineTests: XCTestCase {
         )
     }
 
-    func testPeriodRewardsStayIndependent() {
+    func testCurrentPeriodUsesLatestRewardAndHistoryStays() {
         let rewards = [
-            PeriodReward(period: .weekly, periodKey: "2026-12-21", text: "吃一顿火锅"),
-            PeriodReward(period: .weekly, periodKey: "2026-12-28", text: "看一场电影"),
-            PeriodReward(period: .monthly, periodKey: "2026-12", text: "买一双跑鞋")
+            PeriodReward(period: .weekly, periodKey: "2026-12-14", text: "吃一顿火锅"),
+            PeriodReward(period: .weekly, periodKey: "2026-12-21", text: "旧的本周奖励"),
+            PeriodReward(period: .monthly, periodKey: "2026-11", text: "买一双跑鞋")
         ]
-        let thisWeek = date("2026-12-24 12:00")
-        let nextWeek = date("2026-12-29 12:00")
+        let now = date("2026-12-24 12:00")
         XCTAssertEqual(
-            ChallengeEngine.rewardText(for: thisWeek, period: .weekly, rewards: rewards, defaultText: "默认奖励"),
-            "吃一顿火锅"
-        )
-        XCTAssertEqual(
-            ChallengeEngine.rewardText(for: nextWeek, period: .weekly, rewards: rewards, defaultText: "默认奖励"),
+            ChallengeEngine.rewardText(
+                for: now,
+                period: .weekly,
+                rewards: rewards,
+                defaultText: "看一场电影",
+                now: now
+            ),
             "看一场电影"
         )
         XCTAssertEqual(
-            ChallengeEngine.rewardText(for: thisWeek, period: .monthly, rewards: rewards, defaultText: "默认奖励"),
+            ChallengeEngine.rewardText(
+                for: date("2026-12-16 12:00"),
+                period: .weekly,
+                rewards: rewards,
+                defaultText: "看一场电影",
+                now: now
+            ),
+            "吃一顿火锅"
+        )
+        XCTAssertEqual(
+            ChallengeEngine.rewardText(
+                for: date("2026-11-20 12:00"),
+                period: .monthly,
+                rewards: rewards,
+                defaultText: "看一场电影",
+                now: now
+            ),
             "买一双跑鞋"
         )
         XCTAssertEqual(
             ChallengeEngine.rewardText(
-                for: date("2027-01-04 12:00"),
-                period: .weekly,
+                for: now,
+                period: .monthly,
                 rewards: rewards,
-                defaultText: "默认奖励"
+                defaultText: "看一场电影",
+                now: now
             ),
-            "默认奖励"
+            "看一场电影"
         )
     }
 }
