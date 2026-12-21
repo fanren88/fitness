@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		093C77E3E3A6E9F3D7F395F9 /* DateRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B82E61972375D1835B530035 /* DateRules.swift */; };
+		0E92B3D9B0C47E0E544BF1AC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1DA2F83F637FA272BD17AB4 /* Models.swift */; };
+		33C0DA2835B46933CD752866 /* CheckInSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE52679CE4457D967BFBDED /* CheckInSheet.swift */; };
+		34EA2AE3221942F0CEC400DB /* AppStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */; };
+		3AD05DD4E0BEDF4E52A6F2D8 /* AppStoreRewardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */; };
+		491D0AE12136D73929CE4CFF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5514A17B01FDFABB64B0BAE3 /* RootView.swift */; };
+		758A7CF9EDB64727C01E35B6 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 464E2DC7369296D3B3E3AFB3 /* CalendarView.swift */; };
+		991D7DD53E1AB10328FE43CE /* ChallengeEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */; };
+		AB7587BCBC7A4139AF341DA4 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338C7D9B548FB0764210BF08 /* SettingsView.swift */; };
+		ADAF9658C018C8F1F152C9D0 /* ChallengeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA357589375E6F0659C247C2 /* ChallengeEngine.swift */; };
+		AE0BF2EA77B1A48E904F1162 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */; };
+		C71FDAE8D765D11AA33C98A4 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F175CB840E43BAC7631A5BE9 /* Theme.swift */; };
+		CB8751A20BB266DAEB1802DB /* ZhouLianApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA1276CBD406B93F0CCB9DF8 /* ZhouLianApp.swift */; };
+		EE63EC5AF2981DB6B50DE926 /* RewardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920AC1E8FF8B5491EB85FA2E /* RewardView.swift */; };
+		F5FF659B4AA5B68D1CE683C8 /* ChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34C730F85228E724978AA43 /* ChallengeView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		31BA69D0E0004261AA1AD9DC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AC3EA76472F12E375C43412A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7652CEA0E0C995773A48DABA;
+			remoteInfo = ZhouLian;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		338C7D9B548FB0764210BF08 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		464E2DC7369296D3B3E3AFB3 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
+		4CE52679CE4457D967BFBDED /* CheckInSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInSheet.swift; sourceTree = "<group>"; };
+		4F169794FA0CC39C520C72F6 /* ZhouLian.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ZhouLian.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5514A17B01FDFABB64B0BAE3 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
+		81C929558EB49B4508D0C658 /* ZhouLianTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ZhouLianTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRewardTests.swift; sourceTree = "<group>"; };
+		920AC1E8FF8B5491EB85FA2E /* RewardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardView.swift; sourceTree = "<group>"; };
+		A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B34C730F85228E724978AA43 /* ChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeView.swift; sourceTree = "<group>"; };
+		B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeEngineTests.swift; sourceTree = "<group>"; };
+		B82E61972375D1835B530035 /* DateRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateRules.swift; sourceTree = "<group>"; };
+		BA1276CBD406B93F0CCB9DF8 /* ZhouLianApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZhouLianApp.swift; sourceTree = "<group>"; };
+		C1DA2F83F637FA272BD17AB4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		F175CB840E43BAC7631A5BE9 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		FA357589375E6F0659C247C2 /* ChallengeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeEngine.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0D9D54045F1DC5616E4B7EFA = {
+			isa = PBXGroup;
+			children = (
+				C1ACF06ED0DEFB8481A19C95 /* ZhouLian */,
+				E089AEDFB4461ADF1AC2B2AD /* ZhouLianTests */,
+				2849E45E2AA71E8ED7B7B3D7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2849E45E2AA71E8ED7B7B3D7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4F169794FA0CC39C520C72F6 /* ZhouLian.app */,
+				81C929558EB49B4508D0C658 /* ZhouLianTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C1ACF06ED0DEFB8481A19C95 /* ZhouLian */ = {
+			isa = PBXGroup;
+			children = (
+				69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */,
+				A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */,
+				464E2DC7369296D3B3E3AFB3 /* CalendarView.swift */,
+				FA357589375E6F0659C247C2 /* ChallengeEngine.swift */,
+				B34C730F85228E724978AA43 /* ChallengeView.swift */,
+				4CE52679CE4457D967BFBDED /* CheckInSheet.swift */,
+				B82E61972375D1835B530035 /* DateRules.swift */,
+				C1DA2F83F637FA272BD17AB4 /* Models.swift */,
+				920AC1E8FF8B5491EB85FA2E /* RewardView.swift */,
+				5514A17B01FDFABB64B0BAE3 /* RootView.swift */,
+				338C7D9B548FB0764210BF08 /* SettingsView.swift */,
+				F175CB840E43BAC7631A5BE9 /* Theme.swift */,
+				BA1276CBD406B93F0CCB9DF8 /* ZhouLianApp.swift */,
+			);
+			path = ZhouLian;
+			sourceTree = "<group>";
+		};
+		E089AEDFB4461ADF1AC2B2AD /* ZhouLianTests */ = {
+			isa = PBXGroup;
+			children = (
+				83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */,
+				B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */,
+			);
+			path = ZhouLianTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7652CEA0E0C995773A48DABA /* ZhouLian */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D3D1C837AAE3BC7212CC901 /* Build configuration list for PBXNativeTarget "ZhouLian" */;
+			buildPhases = (
+				E6ECFE1B90F81999A2DE4432 /* Sources */,
+				B1EF65F59D51CA467A7D9054 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZhouLian;
+			packageProductDependencies = (
+			);
+			productName = ZhouLian;
+			productReference = 4F169794FA0CC39C520C72F6 /* ZhouLian.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E7532F8EE94F7A8284C619ED /* ZhouLianTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 458E7A5075A42094CFF6E1A7 /* Build configuration list for PBXNativeTarget "ZhouLianTests" */;
+			buildPhases = (
+				0FD9E4BF19014A8717CDA355 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				61C8E18AEF920D9A6C234786 /* PBXTargetDependency */,
+			);
+			name = ZhouLianTests;
+			packageProductDependencies = (
+			);
+			productName = ZhouLianTests;
+			productReference = 81C929558EB49B4508D0C658 /* ZhouLianTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AC3EA76472F12E375C43412A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 1E49CC8B44F276D8F48DFCF2 /* Build configuration list for PBXProject "ZhouLian" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0D9D54045F1DC5616E4B7EFA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2849E45E2AA71E8ED7B7B3D7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7652CEA0E0C995773A48DABA /* ZhouLian */,
+				E7532F8EE94F7A8284C619ED /* ZhouLianTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B1EF65F59D51CA467A7D9054 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE0BF2EA77B1A48E904F1162 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0FD9E4BF19014A8717CDA355 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3AD05DD4E0BEDF4E52A6F2D8 /* AppStoreRewardTests.swift in Sources */,
+				991D7DD53E1AB10328FE43CE /* ChallengeEngineTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E6ECFE1B90F81999A2DE4432 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				34EA2AE3221942F0CEC400DB /* AppStore.swift in Sources */,
+				758A7CF9EDB64727C01E35B6 /* CalendarView.swift in Sources */,
+				ADAF9658C018C8F1F152C9D0 /* ChallengeEngine.swift in Sources */,
+				F5FF659B4AA5B68D1CE683C8 /* ChallengeView.swift in Sources */,
+				33C0DA2835B46933CD752866 /* CheckInSheet.swift in Sources */,
+				093C77E3E3A6E9F3D7F395F9 /* DateRules.swift in Sources */,
+				0E92B3D9B0C47E0E544BF1AC /* Models.swift in Sources */,
+				EE63EC5AF2981DB6B50DE926 /* RewardView.swift in Sources */,
+				491D0AE12136D73929CE4CFF /* RootView.swift in Sources */,
+				AB7587BCBC7A4139AF341DA4 /* SettingsView.swift in Sources */,
+				C71FDAE8D765D11AA33C98A4 /* Theme.swift in Sources */,
+				CB8751A20BB266DAEB1802DB /* ZhouLianApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		61C8E18AEF920D9A6C234786 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7652CEA0E0C995773A48DABA /* ZhouLian */;
+			targetProxy = 31BA69D0E0004261AA1AD9DC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		16C9D3D9DE3CD6D2C1A4B67A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhoulian.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZhouLian.app/ZhouLian";
+			};
+			name = Debug;
+		};
+		1B7A41CEB00479D10B04787A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		1DEA031965E7F7FC92CFA95E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E3D1535818BF46B3A800106C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhoulian.app.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ZhouLian.app/ZhouLian";
+			};
+			name = Release;
+		};
+		EDEF8E2DC07D57E8360F72E5 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "周练";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhoulian.app;
+				PRODUCT_NAME = ZhouLian;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FFFBE921A343997196161232 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "周练";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zhoulian.app;
+				PRODUCT_NAME = ZhouLian;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1E49CC8B44F276D8F48DFCF2 /* Build configuration list for PBXProject "ZhouLian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1B7A41CEB00479D10B04787A /* Debug */,
+				1DEA031965E7F7FC92CFA95E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		458E7A5075A42094CFF6E1A7 /* Build configuration list for PBXNativeTarget "ZhouLianTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				16C9D3D9DE3CD6D2C1A4B67A /* Debug */,
+				E3D1535818BF46B3A800106C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7D3D1C837AAE3BC7212CC901 /* Build configuration list for PBXNativeTarget "ZhouLian" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDEF8E2DC07D57E8360F72E5 /* Debug */,
+				FFFBE921A343997196161232 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AC3EA76472F12E375C43412A /* Project object */;
+}
