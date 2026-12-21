@@ -131,7 +131,7 @@ struct CalendarView: View {
                 .font(.headline)
             Text("本月训练 \(DateRules.formatDuration(minutes))")
                 .foregroundStyle(Theme.muted)
-            Text("本周挑战 \(store.weekCompletedDays)/\(store.settings.weeklyGoal)")
+            Text("\(store.settings.period.currentTitle)挑战 \(store.periodCompletedDays)/\(store.currentGoal)")
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

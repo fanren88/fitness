@@ -28,8 +28,19 @@ enum ChallengeEngine {
         }
     }
 
+    static func sessionsInPeriod(_ period: ChallengePeriod, of date: Date, from sessions: [WorkoutSession]) -> [WorkoutSession] {
+        switch period {
+        case .weekly: return sessionsInWeek(of: date, from: sessions)
+        case .monthly: return sessionsInMonth(of: date, from: sessions)
+        }
+    }
+
     static func completedDays(inWeekOf date: Date, from sessions: [WorkoutSession]) -> Int {
         uniqueDays(in: sessionsInWeek(of: date, from: sessions)).count
+    }
+
+    static func completedDays(in period: ChallengePeriod, of date: Date, from sessions: [WorkoutSession]) -> Int {
+        uniqueDays(in: sessionsInPeriod(period, of: date, from: sessions)).count
     }
 
     static func durationMinutes(_ sessions: [WorkoutSession]) -> Int {
@@ -37,16 +48,57 @@ enum ChallengeEngine {
     }
 
     static func remainingDays(inWeekOf date: Date) -> Int {
-        let end = DateRules.endOfWeek(for: date)
+        remainingDays(in: .weekly, of: date)
+    }
+
+    static func remainingDays(in period: ChallengePeriod, of date: Date) -> Int {
+        let end: Date
+        switch period {
+        case .weekly:
+            end = DateRules.endOfWeek(for: date)
+        case .monthly:
+            end = DateRules.endOfMonth(for: date)
+        }
         let today = DateRules.startOfDay(date)
         let days = DateRules.calendar.dateComponents([.day], from: today, to: end).day ?? 0
         return max(0, days + 1)
     }
 
+    static func periodKey(for date: Date, period: ChallengePeriod) -> String {
+        switch period {
+        case .weekly:
+            return DateRules.dayKey(for: DateRules.startOfWeek(for: date))
+        case .monthly:
+            return DateRules.monthKey(for: date)
+        }
+    }
+
+    static func rewardText(
+        for date: Date,
+        period: ChallengePeriod,
+        rewards: [PeriodReward],
+        defaultText: String
+    ) -> String {
+        let key = periodKey(for: date, period: period)
+        if let match = rewards.first(where: { $0.period == period && $0.periodKey == key }) {
+            return match.text
+        }
+        return defaultText
+    }
+
     static func status(on date: Date, sessions: [WorkoutSession], goal: Int) -> ChallengeStatus {
-        let done = completedDays(inWeekOf: date, from: sessions)
+        status(on: date, sessions: sessions, goal: goal, period: .weekly)
+    }
+
+    static func status(
+        on date: Date,
+        sessions: [WorkoutSession],
+        goal: Int,
+        period: ChallengePeriod
+    ) -> ChallengeStatus {
+        let done = completedDays(in: period, of: date, from: sessions)
         if done >= goal { return .succeeded }
-        if DateRules.isSunday(date) { return .failed }
+        if DateRules.isSettlementDay(date, period: period) { return .failed }
         return .inProgress
     }
 
@@ -56,15 +108,29 @@ enum ChallengeEngine {
         goal: Int,
         claims: [RewardClaim]
     ) -> Bool {
-        guard DateRules.isSunday(date) else { return false }
-        guard completedDays(inWeekOf: date, from: sessions) >= goal else { return false }
-        let weekStart = DateRules.dayKey(for: DateRules.startOfWeek(for: date))
-        return !claims.contains { $0.weekStart == weekStart }
+        canClaimReward(on: date, sessions: sessions, goal: goal, claims: claims, period: .weekly)
+    }
+
+    static func canClaimReward(
+        on date: Date,
+        sessions: [WorkoutSession],
+        goal: Int,
+        claims: [RewardClaim],
+        period: ChallengePeriod
+    ) -> Bool {
+        guard DateRules.isSettlementDay(date, period: period) else { return false }
+        guard completedDays(in: period, of: date, from: sessions) >= goal else { return false }
+        let key = periodKey(for: date, period: period)
+        return !claims.contains { $0.periodKey == key }
     }
 
     static func hasClaimed(on date: Date, claims: [RewardClaim]) -> Bool {
-        let weekStart = DateRules.dayKey(for: DateRules.startOfWeek(for: date))
-        return claims.contains { $0.weekStart == weekStart }
+        hasClaimed(on: date, claims: claims, period: .weekly)
+    }
+
+    static func hasClaimed(on date: Date, claims: [RewardClaim], period: ChallengePeriod) -> Bool {
+        let key = periodKey(for: date, period: period)
+        return claims.contains { $0.periodKey == key }
     }
 
     static func validateTimes(start: Date, end: Date) -> String? {

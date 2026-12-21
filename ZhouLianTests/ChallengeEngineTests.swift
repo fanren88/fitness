@@ -84,4 +84,92 @@ final class ChallengeEngineTests: XCTestCase {
         XCTAssertEqual(ChallengeEngine.durationMinutes(ChallengeEngine.sessionsInWeek(of: thursday, from: sessions)), 135)
         XCTAssertEqual(ChallengeEngine.durationMinutes(ChallengeEngine.sessionsInMonth(of: thursday, from: sessions)), 175)
     }
+
+    func testMonthlyChallengeProgressAndSettlement() {
+        let sessions = [
+            session(day: "2026-12-02", start: "07:00", end: "07:40"),
+            session(day: "2026-12-21", start: "19:00", end: "20:00"),
+            session(day: "2026-12-23", start: "18:30", end: "19:45")
+        ]
+        let midMonth = date("2026-12-24 12:00")
+        XCTAssertEqual(ChallengeEngine.completedDays(in: .monthly, of: midMonth, from: sessions), 3)
+        XCTAssertEqual(
+            ChallengeEngine.status(on: midMonth, sessions: sessions, goal: 3, period: .monthly),
+            .succeeded
+        )
+        XCTAssertEqual(ChallengeEngine.remainingDays(in: .monthly, of: midMonth), 8)
+        XCTAssertFalse(
+            ChallengeEngine.canClaimReward(
+                on: midMonth,
+                sessions: sessions,
+                goal: 3,
+                claims: [],
+                period: .monthly
+            )
+        )
+
+        let lastDay = date("2026-12-31 18:00")
+        XCTAssertTrue(
+            ChallengeEngine.canClaimReward(
+                on: lastDay,
+                sessions: sessions,
+                goal: 3,
+                claims: [],
+                period: .monthly
+            )
+        )
+        XCTAssertEqual(ChallengeEngine.periodKey(for: lastDay, period: .monthly), "2026-12")
+        XCTAssertEqual(ChallengeEngine.periodKey(for: lastDay, period: .weekly), "2026-12-28")
+    }
+
+    func testMonthlyFailureOnLastDay() {
+        let sessions = [
+            session(day: "2026-12-21", start: "19:00", end: "20:00")
+        ]
+        let lastDay = date("2026-12-31 21:00")
+        XCTAssertEqual(
+            ChallengeEngine.status(on: lastDay, sessions: sessions, goal: 12, period: .monthly),
+            .failed
+        )
+        XCTAssertFalse(
+            ChallengeEngine.canClaimReward(
+                on: lastDay,
+                sessions: sessions,
+                goal: 12,
+                claims: [],
+                period: .monthly
+            )
+        )
+    }
+
+    func testPeriodRewardsStayIndependent() {
+        let rewards = [
+            PeriodReward(period: .weekly, periodKey: "2026-12-21", text: "吃一顿火锅"),
+            PeriodReward(period: .weekly, periodKey: "2026-12-28", text: "看一场电影"),
+            PeriodReward(period: .monthly, periodKey: "2026-12", text: "买一双跑鞋")
+        ]
+        let thisWeek = date("2026-12-24 12:00")
+        let nextWeek = date("2026-12-29 12:00")
+        XCTAssertEqual(
+            ChallengeEngine.rewardText(for: thisWeek, period: .weekly, rewards: rewards, defaultText: "默认奖励"),
+            "吃一顿火锅"
+        )
+        XCTAssertEqual(
+            ChallengeEngine.rewardText(for: nextWeek, period: .weekly, rewards: rewards, defaultText: "默认奖励"),
+            "看一场电影"
+        )
+        XCTAssertEqual(
+            ChallengeEngine.rewardText(for: thisWeek, period: .monthly, rewards: rewards, defaultText: "默认奖励"),
+            "买一双跑鞋"
+        )
+        XCTAssertEqual(
+            ChallengeEngine.rewardText(
+                for: date("2027-01-04 12:00"),
+                period: .weekly,
+                rewards: rewards,
+                defaultText: "默认奖励"
+            ),
+            "默认奖励"
+        )
+    }
 }

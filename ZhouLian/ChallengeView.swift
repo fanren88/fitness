@@ -8,7 +8,11 @@ struct ChallengeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 challengeCard
-                weekStrip
+                if store.settings.period == .weekly {
+                    weekStrip
+                } else {
+                    monthStrip
+                }
                 durationRow
                 Button(store.todaySession == nil ? "今日打卡" : "修改今日记录") {
                     showingCheckIn = true
@@ -38,21 +42,21 @@ struct ChallengeView: View {
                     .background(Theme.greenSoft)
                     .clipShape(Capsule())
                 Spacer()
-                Text(DateRules.formatWeekRange(store.now))
+                Text(DateRules.formatPeriodRange(store.now, period: store.settings.period))
                     .font(.footnote)
                     .foregroundStyle(Theme.muted)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(store.weekCompletedDays)")
+                Text("\(store.periodCompletedDays)")
                     .font(.system(size: 44, weight: .semibold))
                     .foregroundStyle(Theme.green)
-                Text("/ \(store.settings.weeklyGoal) 天")
+                Text("/ \(store.currentGoal) 天")
                     .font(.title3)
                     .foregroundStyle(Theme.muted)
             }
 
-            Text("7 天内完成 \(store.settings.weeklyGoal) 次有效打卡")
+            Text(goalDescription)
                 .foregroundStyle(Theme.muted)
 
             ProgressView(value: progress)
@@ -99,6 +103,47 @@ struct ChallengeView: View {
         }
     }
 
+    private var monthStrip: some View {
+        let days = DateRules.daysInMonth(for: store.now)
+        let leading = days.first.map { DateRules.mondayBasedWeekdayIndex(for: $0) } ?? 0
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+        return VStack(spacing: 8) {
+            HStack {
+                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { label in
+                    Text(label)
+                        .font(.caption2)
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(0..<leading, id: \.self) { _ in
+                    Color.clear.frame(height: 28)
+                }
+                ForEach(days, id: \.self) { day in
+                    let done = store.session(on: day) != nil
+                    let isToday = DateRules.dayKey(for: day) == DateRules.dayKey(for: store.now)
+                    Text("\(DateRules.calendar.component(.day, from: day))")
+                        .font(.caption2.weight(done ? .semibold : .regular))
+                        .foregroundStyle(done ? Color.white : Theme.ink)
+                        .frame(width: 28, height: 28)
+                        .background(done ? Theme.green : Color.clear)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle().stroke(isToday ? Theme.green : Color.clear, lineWidth: 1.5)
+                        )
+                }
+            }
+        }
+        .padding(12)
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke(Theme.line, lineWidth: 1)
+        )
+    }
+
     private var durationRow: some View {
         HStack(spacing: 8) {
             durationTile("今日", store.todayMinutes)
@@ -132,10 +177,10 @@ struct ChallengeView: View {
 
     private var rewardCard: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("挑战成功奖励")
+            Text("\(store.settings.period.currentTitle)挑战成功奖励")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
-            Text(store.settings.rewardText)
+            Text(store.currentRewardText)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Theme.ink)
         }
@@ -150,24 +195,39 @@ struct ChallengeView: View {
     }
 
     private var progress: Double {
-        guard store.settings.weeklyGoal > 0 else { return 0 }
-        return min(1, Double(store.weekCompletedDays) / Double(store.settings.weeklyGoal))
+        guard store.currentGoal > 0 else { return 0 }
+        return min(1, Double(store.periodCompletedDays) / Double(store.currentGoal))
     }
 
     private var statusText: String {
-        switch store.weekStatus {
+        switch store.periodStatus {
         case .inProgress: return "进行中"
         case .succeeded: return "已达标"
         case .failed: return "未完成"
         }
     }
 
-    private var progressHint: String {
-        let remain = max(0, store.settings.weeklyGoal - store.weekCompletedDays)
-        if remain == 0 {
-            return DateRules.isSunday(store.now) ? "本周已达标，可以去领取奖励" : "本周已达标，周日可领取奖励"
+    private var goalDescription: String {
+        switch store.settings.period {
+        case .weekly:
+            return "7 天内完成 \(store.currentGoal) 次有效打卡"
+        case .monthly:
+            return "本月完成 \(store.currentGoal) 次有效打卡"
         }
-        return "还差 \(remain) 天 · 剩余 \(ChallengeEngine.remainingDays(inWeekOf: store.now)) 天"
+    }
+
+    private var progressHint: String {
+        let remain = max(0, store.currentGoal - store.periodCompletedDays)
+        let periodName = store.settings.period.currentTitle
+        if remain == 0 {
+            if DateRules.isSettlementDay(store.now, period: store.settings.period) {
+                return "\(periodName)已达标，可以去领取奖励"
+            }
+            return store.settings.period == .weekly
+                ? "本周已达标，周日可领取奖励"
+                : "本月已达标，月末可领取奖励"
+        }
+        return "还差 \(remain) 天 · 剩余 \(ChallengeEngine.remainingDays(in: store.settings.period, of: store.now)) 天"
     }
 }
 

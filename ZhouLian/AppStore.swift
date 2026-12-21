@@ -6,6 +6,7 @@ final class AppStore: ObservableObject {
     @Published private(set) var sessions: [WorkoutSession] = []
     @Published var settings: AppSettings = .default
     @Published private(set) var claims: [RewardClaim] = []
+    @Published private(set) var periodRewards: [PeriodReward] = []
     @Published var now: Date = Date()
 
     private let fileURL: URL
@@ -31,12 +32,29 @@ final class AppStore: ObservableObject {
         ChallengeEngine.sessionsOnDay(now, from: sessions).first
     }
 
+    var currentGoal: Int {
+        settings.currentGoal
+    }
+
+    var periodCompletedDays: Int {
+        ChallengeEngine.completedDays(in: settings.period, of: now, from: sessions)
+    }
+
     var weekCompletedDays: Int {
         ChallengeEngine.completedDays(inWeekOf: now, from: sessions)
     }
 
+    var periodStatus: ChallengeStatus {
+        ChallengeEngine.status(
+            on: now,
+            sessions: sessions,
+            goal: currentGoal,
+            period: settings.period
+        )
+    }
+
     var weekStatus: ChallengeStatus {
-        ChallengeEngine.status(on: now, sessions: sessions, goal: settings.weeklyGoal)
+        periodStatus
     }
 
     var todayMinutes: Int {
@@ -51,12 +69,39 @@ final class AppStore: ObservableObject {
         ChallengeEngine.durationMinutes(ChallengeEngine.sessionsInMonth(of: now, from: sessions))
     }
 
+    var periodMinutes: Int {
+        ChallengeEngine.durationMinutes(
+            ChallengeEngine.sessionsInPeriod(settings.period, of: now, from: sessions)
+        )
+    }
+
     var monthCompletedDays: Int {
         ChallengeEngine.uniqueDays(in: ChallengeEngine.sessionsInMonth(of: now, from: sessions)).count
     }
 
+    var currentRewardText: String {
+        rewardText(for: now)
+    }
+
+    var nextPeriodDate: Date {
+        DateRules.nextPeriodStart(after: now, period: settings.period)
+    }
+
+    var nextRewardText: String {
+        rewardText(for: nextPeriodDate)
+    }
+
     func session(on day: Date) -> WorkoutSession? {
         ChallengeEngine.sessionsOnDay(day, from: sessions).first
+    }
+
+    func rewardText(for date: Date) -> String {
+        ChallengeEngine.rewardText(
+            for: date,
+            period: settings.period,
+            rewards: periodRewards,
+            defaultText: settings.rewardText
+        )
     }
 
     func saveCheckIn(day: Date = Date(), start: Date, end: Date) -> String? {
@@ -80,23 +125,35 @@ final class AppStore: ObservableObject {
     func updateSettings(_ newSettings: AppSettings) {
         var sanitized = newSettings
         sanitized.weeklyGoal = min(7, max(1, newSettings.weeklyGoal))
-        let trimmed = newSettings.rewardText.trimmingCharacters(in: .whitespacesAndNewlines)
-        sanitized.rewardText = trimmed.isEmpty ? AppSettings.default.rewardText : trimmed
+        sanitized.monthlyGoal = min(31, max(1, newSettings.monthlyGoal))
+        sanitized.rewardText = sanitizedReward(newSettings.rewardText)
         settings = sanitized
         persist()
         refreshReminder()
+    }
+
+    func setReward(_ text: String, for date: Date) {
+        let sanitized = sanitizedReward(text)
+        let key = ChallengeEngine.periodKey(for: date, period: settings.period)
+        if let index = periodRewards.firstIndex(where: { $0.period == settings.period && $0.periodKey == key }) {
+            periodRewards[index].text = sanitized
+        } else {
+            periodRewards.append(PeriodReward(period: settings.period, periodKey: key, text: sanitized))
+        }
+        persist()
     }
 
     func claimReward() -> Bool {
         guard ChallengeEngine.canClaimReward(
             on: now,
             sessions: sessions,
-            goal: settings.weeklyGoal,
-            claims: claims
+            goal: currentGoal,
+            claims: claims,
+            period: settings.period
         ) else { return false }
         claims.append(
             RewardClaim(
-                weekStart: DateRules.dayKey(for: DateRules.startOfWeek(for: now)),
+                periodKey: ChallengeEngine.periodKey(for: now, period: settings.period),
                 claimedAt: now
             )
         )
@@ -109,16 +166,27 @@ final class AppStore: ObservableObject {
         refreshReminder()
     }
 
+    private func sanitizedReward(_ text: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? AppSettings.default.rewardText : trimmed
+    }
+
     private func load() {
         guard let data = try? Data(contentsOf: fileURL),
               let snapshot = try? decoder.decode(AppSnapshot.self, from: data) else { return }
         sessions = snapshot.sessions
         settings = snapshot.settings
         claims = snapshot.claims
+        periodRewards = snapshot.periodRewards
     }
 
     private func persist() {
-        let snapshot = AppSnapshot(sessions: sessions, settings: settings, claims: claims)
+        let snapshot = AppSnapshot(
+            sessions: sessions,
+            settings: settings,
+            claims: claims,
+            periodRewards: periodRewards
+        )
         guard let data = try? encoder.encode(snapshot) else { return }
         try? data.write(to: fileURL, options: .atomic)
     }
