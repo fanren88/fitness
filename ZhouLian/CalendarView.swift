@@ -8,68 +8,82 @@ struct CalendarView: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                HStack {
-                    Button {
-                        shiftMonth(-1)
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .foregroundStyle(Theme.green)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("上个月")
+        VStack(spacing: 0) {
+            PageHeader(leading: "日历")
 
-                    Spacer()
-                    Text(DateRules.formatMonthTitle(month))
-                        .font(.title3.weight(.semibold))
-                    Spacer()
-
-                    Button {
-                        shiftMonth(1)
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .foregroundStyle(Theme.green)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("下个月")
+            ScrollView {
+                VStack(spacing: 16) {
+                    monthCard
+                    detailCard
+                    summaryCard
                 }
-
-                HStack {
-                    ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { label in
-                        Text(label)
-                            .font(.caption)
-                            .foregroundStyle(Theme.muted)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-
-                LazyVGrid(columns: columns, spacing: 8) {
-                    ForEach(0..<leadingBlanks, id: \.self) { _ in
-                        Color.clear.frame(height: 36)
-                    }
-                    ForEach(DateRules.daysInMonth(for: month), id: \.self) { day in
-                        dayCell(day)
-                    }
-                }
-
-                HStack(spacing: 6) {
-                    Circle().fill(Theme.green).frame(width: 10, height: 10)
-                    Text("有效打卡")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    Spacer()
-                }
-
-                detailCard
-                summaryCard
+                .padding(.horizontal, 16)
+                .padding(.bottom, 18)
             }
-            .padding(18)
         }
+        .background(Theme.background.ignoresSafeArea())
         .onAppear {
             month = store.now
             selectedDay = store.now
         }
+    }
+
+    private var monthCard: some View {
+        VStack(spacing: 14) {
+            HStack {
+                Button {
+                    shiftMonth(-1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .foregroundStyle(Theme.ink)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("上个月")
+
+                Spacer()
+                Text(DateRules.formatMonthTitle(month))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+
+                Button {
+                    shiftMonth(1)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(Theme.ink)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("下个月")
+            }
+
+            HStack {
+                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { label in
+                    Text(label)
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+
+            LazyVGrid(columns: columns, spacing: 8) {
+                ForEach(0..<leadingBlanks, id: \.self) { _ in
+                    Color.clear.frame(height: 36)
+                }
+                ForEach(DateRules.daysInMonth(for: month), id: \.self) { day in
+                    dayCell(day)
+                }
+            }
+
+            HStack(spacing: 6) {
+                Circle().fill(Theme.green).frame(width: 10, height: 10)
+                Text("有效打卡")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+                Spacer()
+            }
+        }
+        .padding(16)
+        .cardSurface()
     }
 
     private var leadingBlanks: Int {
@@ -85,13 +99,14 @@ struct CalendarView: View {
             selectedDay = day
         } label: {
             Text("\(DateRules.calendar.component(.day, from: day))")
-                .font(.subheadline.weight(done ? .semibold : .regular))
+                .font(.subheadline.weight(done || selected ? .semibold : .regular))
                 .foregroundStyle(done ? Color.white : Theme.ink)
                 .frame(width: 36, height: 36)
                 .background(done ? Theme.green : Color.clear)
-                .clipShape(Circle())
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
-                    Circle().stroke(selected || isToday ? Theme.green : Color.clear, lineWidth: 1.5)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(selected || isToday ? Theme.today : Color.clear, lineWidth: 1.5)
                 )
         }
         .accessibilityLabel("\(DateRules.formatDayTitle(day))\(done ? "，已打卡" : "，未打卡")")
@@ -105,7 +120,8 @@ struct CalendarView: View {
             if let session = store.session(on: selectedDay) {
                 Text("\(DateRules.formatTime(session.start)) – \(DateRules.formatTime(session.end))")
                     .font(.title3.weight(.semibold))
-                Text("时长 \(DateRules.formatDuration(session.durationMinutes))")
+                    .foregroundStyle(Theme.ink)
+                Text("训练 \(session.durationMinutes) 分钟")
                     .foregroundStyle(Theme.muted)
             } else {
                 Text("这一天还没有打卡")
@@ -114,12 +130,7 @@ struct CalendarView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
+        .cardSurface()
     }
 
     private var summaryCard: some View {
@@ -129,19 +140,15 @@ struct CalendarView: View {
         return VStack(alignment: .leading, spacing: 6) {
             Text("本月有效打卡 \(days) 天")
                 .font(.headline)
-            Text("本月训练 \(DateRules.formatDuration(minutes))")
+                .foregroundStyle(Theme.ink)
+            Text("本月训练 \(minutes) 分钟")
                 .foregroundStyle(Theme.muted)
             Text("\(store.settings.period.currentTitle)挑战 \(store.periodCompletedDays)/\(store.currentGoal)")
                 .foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
+        .cardSurface()
     }
 
     private func shiftMonth(_ value: Int) {

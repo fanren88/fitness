@@ -167,7 +167,7 @@ enum AppPage: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .challenge: return "挑战"
+        case .challenge: return "今日"
         case .calendar: return "日历"
         case .reward: return "奖励"
         case .settings: return "设置"

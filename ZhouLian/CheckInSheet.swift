@@ -33,12 +33,13 @@ struct CheckInSheet: View {
                     save()
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .accessibilityLabel("完成打卡")
 
                 Spacer()
             }
             .padding(20)
             .background(Theme.background)
-            .navigationTitle("今日打卡")
+            .navigationTitle(store.todaySession == nil ? "今日打卡" : "修改今日记录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -57,7 +58,7 @@ struct CheckInSheet: View {
     }
 
     private var durationText: String {
-        durationMinutes > 0 ? DateRules.formatDuration(durationMinutes) : "—"
+        durationMinutes > 0 ? "\(durationMinutes) 分钟" : "—"
     }
 
     private func loadExisting() {

@@ -7,30 +7,37 @@ struct ChallengeView: View {
     @FocusState private var rewardFieldFocused: Bool
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                challengeCard
-                if store.settings.period == .weekly {
-                    weekStrip
-                } else {
-                    monthStrip
-                }
-                durationRow
-                Button(store.todaySession == nil ? "今日打卡" : "修改今日记录") {
-                    showingCheckIn = true
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .accessibilityLabel(store.todaySession == nil ? "今日打卡" : "修改今日记录")
+        VStack(spacing: 0) {
+            PageHeader(leading: "今日")
 
-                Text("当天完成一次训练，即算有效打卡")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-                    .frame(maxWidth: .infinity)
-
-                rewardCard
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 14) {
+                        ringRow
+                        weekStrip
+                        todayPlan
+                        rewardCard
+                            .id("reward")
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: rewardFieldFocused) { _, focused in
+                    if focused {
+                        withAnimation {
+                            proxy.scrollTo("reward", anchor: .center)
+                        }
+                    }
+                }
             }
-            .padding(18)
+
+            if !rewardFieldFocused {
+                goButton
+                    .padding(.bottom, 10)
+            }
         }
+        .background(Theme.background.ignoresSafeArea())
         .onAppear { rewardDraft = store.currentRewardText }
         .onChange(of: store.currentRewardText) { _, newValue in
             if !rewardFieldFocused {
@@ -39,176 +46,154 @@ struct ChallengeView: View {
         }
     }
 
-    private var challengeCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(statusText)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.green)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Theme.greenSoft)
-                    .clipShape(Capsule())
-                Spacer()
-                Text(DateRules.formatPeriodRange(store.now, period: store.settings.period))
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+    private var ringRow: some View {
+        HStack(spacing: 10) {
+            RingMetric(
+                progress: progress,
+                value: "\(store.periodCompletedDays)/\(store.currentGoal)",
+                caption: "\(store.settings.period.currentTitle)次数",
+                color: Theme.lime
+            )
+            RingMetric(
+                progress: minuteProgress(store.todayMinutes, scale: 60),
+                value: "\(store.todayMinutes)",
+                caption: "今日分钟",
+                color: Theme.cyan
+            )
+            RingMetric(
+                progress: minuteProgress(periodMinutes, scale: periodMinuteScale),
+                value: "\(periodMinutes)",
+                caption: "\(store.settings.period.currentTitle)分钟",
+                color: Theme.purple
+            )
+        }
+    }
+
+    private var weekStrip: some View {
+        let start = DateRules.startOfWeek(for: store.now)
+        return HStack(spacing: 0) {
+            ForEach(0..<7, id: \.self) { offset in
+                let day = DateRules.calendar.date(byAdding: .day, value: offset, to: start) ?? start
+                let done = store.session(on: day) != nil
+                let isToday = DateRules.dayKey(for: day) == DateRules.dayKey(for: store.now)
+                VStack(spacing: 8) {
+                    Text(["一", "二", "三", "四", "五", "六", "日"][offset])
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                    Text("\(DateRules.calendar.component(.day, from: day))")
+                        .font(.subheadline.weight(isToday || done ? .semibold : .regular))
+                        .foregroundStyle(isToday ? Color.white : Theme.ink)
+                        .frame(width: 34, height: 34)
+                        .background(isToday ? Theme.today : (done ? Theme.greenSoft : Color.clear))
+                        .clipShape(Circle())
+                    Circle()
+                        .fill(done ? Theme.green : Color.clear)
+                        .frame(width: 5, height: 5)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("\(DateRules.formatDayTitle(day))\(done ? "，已打卡" : "，未打卡")")
             }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 14)
+        .cardSurface()
+    }
 
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(store.periodCompletedDays)")
-                    .font(.system(size: 44, weight: .semibold))
-                    .foregroundStyle(Theme.green)
-                Text("/ \(store.currentGoal) 天")
-                    .font(.title3)
-                    .foregroundStyle(Theme.muted)
+    private var todayPlan: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("今日安排")
+                .font(.headline)
+                .foregroundStyle(Theme.ink)
+
+            if let session = store.todaySession {
+                HStack(alignment: .top, spacing: 12) {
+                    Circle()
+                        .fill(Theme.green)
+                        .frame(width: 22, height: 22)
+                        .overlay {
+                            Image(systemName: "checkmark")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(.white)
+                        }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("已完成")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text("\(session.durationMinutes) 分钟")
+                            .foregroundStyle(Theme.ink)
+                        Text("\(DateRules.formatTime(session.start)) – \(DateRules.formatTime(session.end))")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                }
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    Circle()
+                        .stroke(Theme.line, lineWidth: 2)
+                        .frame(width: 22, height: 22)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("今天还没打卡")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text("练完后点 GO，记下开始和结束时间")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                }
             }
-
-            Text(goalDescription)
-                .foregroundStyle(Theme.muted)
-
-            ProgressView(value: progress)
-                .tint(Theme.green)
 
             Text(progressHint)
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
         }
         .padding(16)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
-    }
-
-    private var weekStrip: some View {
-        let start = DateRules.startOfWeek(for: store.now)
-        return HStack(spacing: 6) {
-            ForEach(0..<7, id: \.self) { offset in
-                let day = DateRules.calendar.date(byAdding: .day, value: offset, to: start) ?? start
-                let done = store.session(on: day) != nil
-                let isToday = DateRules.dayKey(for: day) == DateRules.dayKey(for: store.now)
-                VStack(spacing: 6) {
-                    Text(["一", "二", "三", "四", "五", "六", "日"][offset])
-                        .font(.caption)
-                        .foregroundStyle(Theme.muted)
-                    ZStack {
-                        Circle()
-                            .fill(done ? Theme.green : Color.clear)
-                            .overlay(Circle().stroke(isToday ? Theme.green : Theme.line, lineWidth: 1.5))
-                            .frame(width: 34, height: 34)
-                        if done {
-                            Image(systemName: "checkmark")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.white)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-    }
-
-    private var monthStrip: some View {
-        let days = DateRules.daysInMonth(for: store.now)
-        let leading = days.first.map { DateRules.mondayBasedWeekdayIndex(for: $0) } ?? 0
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
-        return VStack(spacing: 8) {
-            HStack {
-                ForEach(["一", "二", "三", "四", "五", "六", "日"], id: \.self) { label in
-                    Text(label)
-                        .font(.caption2)
-                        .foregroundStyle(Theme.muted)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            LazyVGrid(columns: columns, spacing: 6) {
-                ForEach(0..<leading, id: \.self) { _ in
-                    Color.clear.frame(height: 28)
-                }
-                ForEach(days, id: \.self) { day in
-                    let done = store.session(on: day) != nil
-                    let isToday = DateRules.dayKey(for: day) == DateRules.dayKey(for: store.now)
-                    Text("\(DateRules.calendar.component(.day, from: day))")
-                        .font(.caption2.weight(done ? .semibold : .regular))
-                        .foregroundStyle(done ? Color.white : Theme.ink)
-                        .frame(width: 28, height: 28)
-                        .background(done ? Theme.green : Color.clear)
-                        .clipShape(Circle())
-                        .overlay(
-                            Circle().stroke(isToday ? Theme.green : Color.clear, lineWidth: 1.5)
-                        )
-                }
-            }
-        }
-        .padding(12)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
-    }
-
-    private var durationRow: some View {
-        HStack(spacing: 8) {
-            durationTile("今日", store.todayMinutes)
-            durationTile("本周", store.weekMinutes)
-            durationTile("本月", store.monthMinutes)
-        }
-    }
-
-    private func durationTile(_ title: String, _ minutes: Int) -> some View {
-        VStack(spacing: 4) {
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
-            Text(DateRules.formatDuration(minutes))
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Theme.ink)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title)训练时长 \(DateRules.formatDuration(minutes))")
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 
     private var rewardCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(store.settings.period.currentTitle)挑战成功奖励")
+            Text("\(store.settings.period.currentTitle)奖励")
                 .font(.footnote)
                 .foregroundStyle(Theme.muted)
             TextField("吃一顿火锅", text: $rewardDraft)
                 .textFieldStyle(.roundedBorder)
                 .focused($rewardFieldFocused)
                 .onSubmit(saveReward)
+                .toolbar {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("保存奖励", action: saveReward)
+                    }
+                }
                 .accessibilityLabel("修改本期奖励")
             Button("保存奖励", action: saveReward)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Theme.green)
                 .accessibilityLabel("保存奖励")
-            Text("修改后立即生效，已经过去的周期保持原来的奖励")
-                .font(.caption)
-                .foregroundStyle(Theme.muted)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .stroke(Theme.line, lineWidth: 1)
-        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
+    }
+
+    private var goButton: some View {
+        Button {
+            showingCheckIn = true
+        } label: {
+            Text("GO")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 84, height: 84)
+                .background(Theme.green)
+                .clipShape(Circle())
+                .shadow(color: Theme.green.opacity(0.35), radius: 12, y: 6)
+        }
+        .accessibilityLabel(store.todaySession == nil ? "今日打卡" : "修改今日记录")
     }
 
     private func saveReward() {
@@ -222,21 +207,17 @@ struct ChallengeView: View {
         return min(1, Double(store.periodCompletedDays) / Double(store.currentGoal))
     }
 
-    private var statusText: String {
-        switch store.periodStatus {
-        case .inProgress: return "进行中"
-        case .succeeded: return "已达标"
-        case .failed: return "未完成"
-        }
+    private var periodMinutes: Int {
+        store.settings.period == .weekly ? store.weekMinutes : store.monthMinutes
     }
 
-    private var goalDescription: String {
-        switch store.settings.period {
-        case .weekly:
-            return "7 天内完成 \(store.currentGoal) 次有效打卡"
-        case .monthly:
-            return "本月完成 \(store.currentGoal) 次有效打卡"
-        }
+    private var periodMinuteScale: Int {
+        store.settings.period == .weekly ? 180 : 720
+    }
+
+    private func minuteProgress(_ minutes: Int, scale: Int) -> Double {
+        guard scale > 0 else { return 0 }
+        return min(1, Double(minutes) / Double(scale))
     }
 
     private var progressHint: String {
@@ -250,7 +231,7 @@ struct ChallengeView: View {
                 ? "本周已达标，周日可领取奖励"
                 : "本月已达标，月末可领取奖励"
         }
-        return "还差 \(remain) 天 · 剩余 \(ChallengeEngine.remainingDays(in: store.settings.period, of: store.now)) 天"
+        return "还差 \(remain) 次 · 剩余 \(ChallengeEngine.remainingDays(in: store.settings.period, of: store.now)) 天"
     }
 }
 

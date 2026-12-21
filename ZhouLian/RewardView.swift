@@ -5,63 +5,63 @@ struct RewardView: View {
     @State private var justClaimed = false
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                VStack(spacing: 8) {
-                    Text(statusTitle)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(store.periodCompletedDays)")
-                            .font(.system(size: 44, weight: .semibold))
-                            .foregroundStyle(Theme.green)
-                        Text("/ \(store.currentGoal) 天")
+        VStack(spacing: 0) {
+            PageHeader(leading: "奖励")
+
+            ScrollView {
+                VStack(spacing: 18) {
+                    VStack(spacing: 8) {
+                        Text(statusTitle)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Text("\(store.periodCompletedDays)/\(store.currentGoal)")
+                            .font(.system(size: 48, weight: .semibold))
+                            .foregroundStyle(Theme.ink)
+                        Text(statusDetail)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Text("\(store.settings.period.currentTitle)已训练 \(store.periodMinutes) 分钟")
+                            .font(.footnote)
                             .foregroundStyle(Theme.muted)
                     }
-                    Text(statusDetail)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                    Text("\(store.settings.period.currentTitle)已训练 \(DateRules.formatDuration(store.periodMinutes))")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.muted)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(18)
-                .background(Theme.surface)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke(Theme.line, lineWidth: 1)
-                )
+                    .frame(maxWidth: .infinity)
+                    .padding(20)
+                    .cardSurface()
 
-                Text("你的奖励")
-                    .foregroundStyle(Theme.gold)
-                    .font(.headline)
-                Text(store.currentRewardText)
-                    .font(.largeTitle.weight(.semibold))
-                    .foregroundStyle(Theme.green)
-                    .multilineTextAlignment(.center)
-
-                Text("奖励在挑战首页修改")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
-
-                Button(buttonTitle) {
-                    if store.claimReward() {
-                        justClaimed = true
+                    VStack(spacing: 8) {
+                        Text("完成后可领取")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                        Text(store.currentRewardText)
+                            .font(.largeTitle.weight(.semibold))
+                            .foregroundStyle(Theme.ink)
+                            .multilineTextAlignment(.center)
+                        Text("奖励在今日页修改")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
                     }
-                }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(!canClaim)
-                .opacity(canClaim ? 1 : 0.45)
-                .accessibilityLabel(buttonTitle)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
 
-                Text(nextPeriodHint)
-                    .font(.footnote)
-                    .foregroundStyle(Theme.muted)
+                    Button(buttonTitle) {
+                        if store.claimReward() {
+                            justClaimed = true
+                        }
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(!canClaim)
+                    .opacity(canClaim ? 1 : 0.45)
+                    .accessibilityLabel(buttonTitle)
+
+                    Text(nextPeriodHint)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 18)
             }
-            .padding(18)
         }
+        .background(Theme.background.ignoresSafeArea())
         .onChange(of: store.settings.period) { _, _ in
             justClaimed = false
         }
