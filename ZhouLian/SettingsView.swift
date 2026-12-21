@@ -98,9 +98,9 @@ struct SettingsView: View {
 
     private var footerText: String {
         if store.settings.period == .weekly {
-            return "奖励在今日页修改，保存后立即生效。未完成挑战，则本周奖励不可领取。时长会按每次打卡的开始和结束时间累计。"
+            return "奖励在今日页修改，保存后立即生效。未完成挑战，则本周奖励不可领取。点 GO 开始训练，满 1 分钟后自动记录时长。"
         }
-        return "奖励在今日页修改，保存后立即生效。未完成挑战，则本月奖励不可领取。时长会按每次打卡的开始和结束时间累计。"
+        return "奖励在今日页修改，保存后立即生效。未完成挑战，则本月奖励不可领取。点 GO 开始训练，满 1 分钟后自动记录时长。"
     }
 
     private func changePeriod(_ period: ChallengePeriod) {

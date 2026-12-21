@@ -3,6 +3,7 @@ import SwiftUI
 struct ChallengeView: View {
     @EnvironmentObject private var store: AppStore
     @Binding var showingCheckIn: Bool
+    @Binding var showingWorkout: Bool
     @State private var rewardDraft = ""
     @FocusState private var rewardFieldFocused: Bool
 
@@ -129,6 +130,21 @@ struct ChallengeView: View {
                     }
                     Spacer()
                 }
+            } else if store.isWorkoutActive {
+                HStack(alignment: .top, spacing: 12) {
+                    Circle()
+                        .fill(Theme.greenSoft)
+                        .frame(width: 22, height: 22)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(store.activeWorkout?.isPaused == true ? "训练已暂停" : "训练进行中")
+                            .font(.headline)
+                            .foregroundStyle(Theme.ink)
+                        Text("点 GO 回到计时页，满 1 分钟后结束才会记入")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                }
             } else {
                 HStack(alignment: .top, spacing: 12) {
                     Circle()
@@ -138,7 +154,7 @@ struct ChallengeView: View {
                         Text("今天还没打卡")
                             .font(.headline)
                             .foregroundStyle(Theme.ink)
-                        Text("练完后点 GO，记下开始和结束时间")
+                        Text("点 GO 开始训练，满 1 分钟后自动记录")
                             .font(.footnote)
                             .foregroundStyle(Theme.muted)
                     }
@@ -183,7 +199,12 @@ struct ChallengeView: View {
 
     private var goButton: some View {
         Button {
-            showingCheckIn = true
+            if store.todaySession != nil {
+                showingCheckIn = true
+            } else {
+                store.startWorkout()
+                showingWorkout = true
+            }
         } label: {
             Text("GO")
                 .font(.system(size: 28, weight: .bold))
@@ -193,7 +214,14 @@ struct ChallengeView: View {
                 .clipShape(Circle())
                 .shadow(color: Theme.green.opacity(0.35), radius: 12, y: 6)
         }
-        .accessibilityLabel(store.todaySession == nil ? "今日打卡" : "修改今日记录")
+        .accessibilityLabel(goAccessibilityLabel)
+        .accessibilityIdentifier("goWorkout")
+    }
+
+    private var goAccessibilityLabel: String {
+        if store.todaySession != nil { return "修改今日记录" }
+        if store.isWorkoutActive { return "回到训练" }
+        return "开始训练"
     }
 
     private func saveReward() {

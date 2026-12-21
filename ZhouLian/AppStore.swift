@@ -7,6 +7,7 @@ final class AppStore: ObservableObject {
     @Published var settings: AppSettings = .default
     @Published private(set) var claims: [RewardClaim] = []
     @Published private(set) var periodRewards: [PeriodReward] = []
+    @Published private(set) var activeWorkout: ActiveWorkout?
     @Published var now: Date = Date()
 
     private var lastWeeklyKey: String?
@@ -110,14 +111,89 @@ final class AppStore: ObservableObject {
         }
         let key = DateRules.dayKey(for: day)
         if let index = sessions.firstIndex(where: { $0.day == key }) {
+            let previous = sessions[index]
+            let timesUnchanged = DateRules.formatTime(previous.start) == DateRules.formatTime(startAt)
+                && DateRules.formatTime(previous.end) == DateRules.formatTime(endAt)
             sessions[index].start = startAt
             sessions[index].end = endAt
+            if !timesUnchanged {
+                sessions[index].activeSeconds = nil
+            }
         } else {
             sessions.append(WorkoutSession(id: UUID(), day: key, start: startAt, end: endAt))
         }
         persist()
         refreshReminder()
         return nil
+    }
+
+    var isWorkoutActive: Bool {
+        activeWorkout != nil
+    }
+
+    func elapsedSeconds(at date: Date = Date()) -> TimeInterval {
+        activeWorkout?.elapsedSeconds(at: date) ?? 0
+    }
+
+    @discardableResult
+    func startWorkout(at date: Date = Date()) -> Bool {
+        applyClock(date)
+        discardStaleWorkout(at: date)
+        guard todaySession == nil else { return false }
+        if activeWorkout != nil { return true }
+        activeWorkout = ActiveWorkout(
+            startedAt: date,
+            accumulatedSeconds: 0,
+            runningSince: date,
+            day: DateRules.dayKey(for: date)
+        )
+        persist()
+        return true
+    }
+
+    func pauseWorkout(at date: Date = Date()) {
+        guard var workout = activeWorkout, let runningSince = workout.runningSince else { return }
+        workout.accumulatedSeconds += max(0, date.timeIntervalSince(runningSince))
+        workout.runningSince = nil
+        activeWorkout = workout
+        persist()
+    }
+
+    func resumeWorkout(at date: Date = Date()) {
+        guard var workout = activeWorkout, workout.runningSince == nil else { return }
+        workout.runningSince = date
+        activeWorkout = workout
+        persist()
+    }
+
+    func finishWorkout(at date: Date = Date()) -> WorkoutFinishResult {
+        guard let workout = activeWorkout else { return .missing }
+        let elapsed = workout.elapsedSeconds(at: date)
+        activeWorkout = nil
+        persist()
+        guard elapsed >= 60 else { return .tooShort }
+
+        let seconds = Int(elapsed)
+        let session = WorkoutSession(
+            id: UUID(),
+            day: workout.day,
+            start: workout.startedAt,
+            end: date,
+            activeSeconds: seconds
+        )
+        if let index = sessions.firstIndex(where: { $0.day == workout.day }) {
+            sessions[index] = session
+        } else {
+            sessions.append(session)
+        }
+        persist()
+        refreshReminder()
+        return .saved
+    }
+
+    func discardWorkout() {
+        activeWorkout = nil
+        persist()
     }
 
     func updateSettings(_ newSettings: AppSettings) {
@@ -164,7 +240,16 @@ final class AppStore: ObservableObject {
 
     func applyClock(_ date: Date) {
         now = date
+        discardStaleWorkout(at: date)
         syncCurrentPeriodRewards()
+    }
+
+    private func discardStaleWorkout(at date: Date) {
+        guard let workout = activeWorkout else { return }
+        if workout.day != DateRules.dayKey(for: date) {
+            activeWorkout = nil
+            persist()
+        }
     }
 
     private func sanitizedReward(_ text: String) -> String {
@@ -208,6 +293,8 @@ final class AppStore: ObservableObject {
         periodRewards = snapshot.periodRewards
         lastWeeklyKey = snapshot.lastWeeklyKey
         lastMonthlyKey = snapshot.lastMonthlyKey
+        activeWorkout = snapshot.activeWorkout
+        discardStaleWorkout(at: now)
     }
 
     private func persist() {
@@ -217,7 +304,8 @@ final class AppStore: ObservableObject {
             claims: claims,
             periodRewards: periodRewards,
             lastWeeklyKey: lastWeeklyKey,
-            lastMonthlyKey: lastMonthlyKey
+            lastMonthlyKey: lastMonthlyKey,
+            activeWorkout: activeWorkout
         )
         guard let data = try? encoder.encode(snapshot) else { return }
         try? data.write(to: fileURL, options: .atomic)
@@ -234,7 +322,7 @@ final class AppStore: ObservableObject {
             components.minute = 0
             let content = UNMutableNotificationContent()
             content.title = "周练"
-            content.body = "今天还没打卡。练完后记得记下开始和结束时间。"
+            content.body = "今天还没打卡。点 GO 开始训练，满 1 分钟后会自动记录。"
             content.sound = .default
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
             let request = UNNotificationRequest(identifier: "zhoulian.daily", content: content, trigger: trigger)

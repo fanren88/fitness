@@ -2,12 +2,14 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.scenePhase) private var scenePhase
     @State private var page: AppPage = .challenge
     @State private var showingCheckIn = false
+    @State private var showingWorkout = false
 
     var body: some View {
         TabView(selection: $page) {
-            ChallengeView(showingCheckIn: $showingCheckIn)
+            ChallengeView(showingCheckIn: $showingCheckIn, showingWorkout: $showingWorkout)
                 .tabItem {
                     Label(AppPage.challenge.title, systemImage: page == .challenge ? "circle.circle.fill" : "circle.circle")
                 }
@@ -36,6 +38,21 @@ struct RootView: View {
             CheckInSheet()
                 .environmentObject(store)
         }
-        .onAppear { store.refreshClock() }
+        .fullScreenCover(isPresented: $showingWorkout) {
+            WorkoutSessionView()
+                .environmentObject(store)
+        }
+        .onAppear {
+            store.refreshClock()
+            showingWorkout = store.isWorkoutActive
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                store.refreshClock()
+                if store.isWorkoutActive {
+                    showingWorkout = true
+                }
+            }
+        }
     }
 }

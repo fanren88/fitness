@@ -52,6 +52,11 @@ struct CheckInSheet: View {
     }
 
     private var durationMinutes: Int {
+        if let session = store.todaySession,
+           DateRules.formatTime(session.start) == DateRules.formatTime(start),
+           DateRules.formatTime(session.end) == DateRules.formatTime(end) {
+            return session.durationMinutes
+        }
         let startAt = DateRules.combine(day: store.now, time: start)
         let endAt = DateRules.combine(day: store.now, time: end)
         return max(0, Int(endAt.timeIntervalSince(startAt) / 60))
