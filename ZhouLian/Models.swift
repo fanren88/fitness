@@ -5,10 +5,58 @@ struct WorkoutSession: Codable, Identifiable, Equatable {
     var day: String
     var start: Date
     var end: Date
+    var activeSeconds: Int?
 
     var durationMinutes: Int {
-        max(0, Int(end.timeIntervalSince(start) / 60))
+        if let activeSeconds {
+            return max(0, activeSeconds / 60)
+        }
+        return max(0, Int(end.timeIntervalSince(start) / 60))
     }
+
+    enum CodingKeys: String, CodingKey {
+        case id, day, start, end, activeSeconds
+    }
+
+    init(id: UUID, day: String, start: Date, end: Date, activeSeconds: Int? = nil) {
+        self.id = id
+        self.day = day
+        self.start = start
+        self.end = end
+        self.activeSeconds = activeSeconds
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        day = try container.decode(String.self, forKey: .day)
+        start = try container.decode(Date.self, forKey: .start)
+        end = try container.decode(Date.self, forKey: .end)
+        activeSeconds = try container.decodeIfPresent(Int.self, forKey: .activeSeconds)
+    }
+}
+
+struct ActiveWorkout: Codable, Equatable {
+    var startedAt: Date
+    var accumulatedSeconds: TimeInterval
+    var runningSince: Date?
+    var day: String
+
+    var isPaused: Bool { runningSince == nil }
+
+    func elapsedSeconds(at date: Date) -> TimeInterval {
+        var total = accumulatedSeconds
+        if let runningSince {
+            total += max(0, date.timeIntervalSince(runningSince))
+        }
+        return total
+    }
+}
+
+enum WorkoutFinishResult: Equatable {
+    case saved
+    case tooShort
+    case missing
 }
 
 enum ChallengePeriod: String, Codable, CaseIterable, Identifiable {
@@ -125,9 +173,10 @@ struct AppSnapshot: Codable, Equatable {
     var periodRewards: [PeriodReward]
     var lastWeeklyKey: String?
     var lastMonthlyKey: String?
+    var activeWorkout: ActiveWorkout?
 
     enum CodingKeys: String, CodingKey {
-        case sessions, settings, claims, periodRewards, lastWeeklyKey, lastMonthlyKey
+        case sessions, settings, claims, periodRewards, lastWeeklyKey, lastMonthlyKey, activeWorkout
     }
 
     init(
@@ -136,7 +185,8 @@ struct AppSnapshot: Codable, Equatable {
         claims: [RewardClaim],
         periodRewards: [PeriodReward],
         lastWeeklyKey: String? = nil,
-        lastMonthlyKey: String? = nil
+        lastMonthlyKey: String? = nil,
+        activeWorkout: ActiveWorkout? = nil
     ) {
         self.sessions = sessions
         self.settings = settings
@@ -144,6 +194,7 @@ struct AppSnapshot: Codable, Equatable {
         self.periodRewards = periodRewards
         self.lastWeeklyKey = lastWeeklyKey
         self.lastMonthlyKey = lastMonthlyKey
+        self.activeWorkout = activeWorkout
     }
 
     init(from decoder: Decoder) throws {
@@ -154,6 +205,7 @@ struct AppSnapshot: Codable, Equatable {
         periodRewards = try container.decodeIfPresent([PeriodReward].self, forKey: .periodRewards) ?? []
         lastWeeklyKey = try container.decodeIfPresent(String.self, forKey: .lastWeeklyKey)
         lastMonthlyKey = try container.decodeIfPresent(String.self, forKey: .lastMonthlyKey)
+        activeWorkout = try container.decodeIfPresent(ActiveWorkout.self, forKey: .activeWorkout)
     }
 }
 
@@ -167,7 +219,7 @@ enum AppPage: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .challenge: return "挑战"
+        case .challenge: return "今日"
         case .calendar: return "日历"
         case .reward: return "奖励"
         case .settings: return "设置"

@@ -19,9 +19,11 @@
 		ADAF9658C018C8F1F152C9D0 /* ChallengeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA357589375E6F0659C247C2 /* ChallengeEngine.swift */; };
 		AE0BF2EA77B1A48E904F1162 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */; };
 		C71FDAE8D765D11AA33C98A4 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F175CB840E43BAC7631A5BE9 /* Theme.swift */; };
+		CA61CD365F6D607C8BD73B0C /* WorkoutSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDDF6D72547CE6B09964F00 /* WorkoutSessionView.swift */; };
 		CB8751A20BB266DAEB1802DB /* ZhouLianApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA1276CBD406B93F0CCB9DF8 /* ZhouLianApp.swift */; };
 		EE63EC5AF2981DB6B50DE926 /* RewardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 920AC1E8FF8B5491EB85FA2E /* RewardView.swift */; };
 		F5FF659B4AA5B68D1CE683C8 /* ChallengeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B34C730F85228E724978AA43 /* ChallengeView.swift */; };
+		FB2B46712DCEC1D05B6A811E /* AppStoreWorkoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CFE49317A621F8FD425340D /* AppStoreWorkoutTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -35,6 +37,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		1CFE49317A621F8FD425340D /* AppStoreWorkoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreWorkoutTests.swift; sourceTree = "<group>"; };
 		338C7D9B548FB0764210BF08 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		464E2DC7369296D3B3E3AFB3 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		4CE52679CE4457D967BFBDED /* CheckInSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckInSheet.swift; sourceTree = "<group>"; };
@@ -43,6 +46,7 @@
 		69FC1F0F75C6BEC44E3F4034 /* AppStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStore.swift; sourceTree = "<group>"; };
 		81C929558EB49B4508D0C658 /* ZhouLianTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ZhouLianTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreRewardTests.swift; sourceTree = "<group>"; };
+		8FDDF6D72547CE6B09964F00 /* WorkoutSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSessionView.swift; sourceTree = "<group>"; };
 		920AC1E8FF8B5491EB85FA2E /* RewardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardView.swift; sourceTree = "<group>"; };
 		A3F013AC58D250EB41EC6EA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B34C730F85228E724978AA43 /* ChallengeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChallengeView.swift; sourceTree = "<group>"; };
@@ -88,6 +92,7 @@
 				5514A17B01FDFABB64B0BAE3 /* RootView.swift */,
 				338C7D9B548FB0764210BF08 /* SettingsView.swift */,
 				F175CB840E43BAC7631A5BE9 /* Theme.swift */,
+				8FDDF6D72547CE6B09964F00 /* WorkoutSessionView.swift */,
 				BA1276CBD406B93F0CCB9DF8 /* ZhouLianApp.swift */,
 			);
 			path = ZhouLian;
@@ -97,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				83D0C769A3BCDC7EA6DFC5E7 /* AppStoreRewardTests.swift */,
+				1CFE49317A621F8FD425340D /* AppStoreWorkoutTests.swift */,
 				B39661931C9D36190766FDDD /* ChallengeEngineTests.swift */,
 			);
 			path = ZhouLianTests;
@@ -189,6 +195,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3AD05DD4E0BEDF4E52A6F2D8 /* AppStoreRewardTests.swift in Sources */,
+				FB2B46712DCEC1D05B6A811E /* AppStoreWorkoutTests.swift in Sources */,
 				991D7DD53E1AB10328FE43CE /* ChallengeEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -208,6 +215,7 @@
 				491D0AE12136D73929CE4CFF /* RootView.swift in Sources */,
 				AB7587BCBC7A4139AF341DA4 /* SettingsView.swift in Sources */,
 				C71FDAE8D765D11AA33C98A4 /* Theme.swift in Sources */,
+				CA61CD365F6D607C8BD73B0C /* WorkoutSessionView.swift in Sources */,
 				CB8751A20BB266DAEB1802DB /* ZhouLianApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

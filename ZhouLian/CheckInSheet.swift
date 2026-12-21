@@ -33,12 +33,13 @@ struct CheckInSheet: View {
                     save()
                 }
                 .buttonStyle(PrimaryButtonStyle())
+                .accessibilityLabel("完成打卡")
 
                 Spacer()
             }
             .padding(20)
             .background(Theme.background)
-            .navigationTitle("今日打卡")
+            .navigationTitle(store.todaySession == nil ? "今日打卡" : "修改今日记录")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -51,13 +52,18 @@ struct CheckInSheet: View {
     }
 
     private var durationMinutes: Int {
+        if let session = store.todaySession,
+           DateRules.formatTime(session.start) == DateRules.formatTime(start),
+           DateRules.formatTime(session.end) == DateRules.formatTime(end) {
+            return session.durationMinutes
+        }
         let startAt = DateRules.combine(day: store.now, time: start)
         let endAt = DateRules.combine(day: store.now, time: end)
         return max(0, Int(endAt.timeIntervalSince(startAt) / 60))
     }
 
     private var durationText: String {
-        durationMinutes > 0 ? DateRules.formatDuration(durationMinutes) : "—"
+        durationMinutes > 0 ? "\(durationMinutes) 分钟" : "—"
     }
 
     private func loadExisting() {
